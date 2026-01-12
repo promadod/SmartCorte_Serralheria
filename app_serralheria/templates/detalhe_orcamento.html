@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Orçamento #{{ orcamento.id }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .tabela-corte th { background-color: #f8f9fa; }
+        .bg-modelo { background-color: #e9ecef; border-left: 5px solid #0d6efd; }
+    </style>
+</head>
+<body class="p-4">
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1>🛠️ Orçamento #{{ orcamento.id }}</h1>
+            <h4 class="text-muted">Cliente: {{ orcamento.cliente.nome }}</h4>
+        </div>
+        
+        <div class="text-end">
+            <a href="/" class="btn btn-outline-secondary me-2">⬅️ Voltar</a>
+            
+            <a href="/orcamento/{{ orcamento.id }}/pdf/" target="_blank" class="btn btn-danger me-2">
+                📄 Baixar PDF
+            </a>
+
+            {% if whatsapp_num %}
+            <a href="https://wa.me/55{{ whatsapp_num }}?text=Olá {{ orcamento.cliente.nome }}, segue o link do seu orçamento #{{ orcamento.id }}." 
+               target="_blank" 
+               class="btn btn-success">
+                📱 Enviar no Zap
+            </a>
+            {% else %}
+            <button class="btn btn-secondary" disabled>Sem Telefone</button>
+            {% endif %}
+        </div>
+    </div>
+
+    <hr>
+
+    {% for item in itens_exibicao %}
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-modelo d-flex justify-content-between align-items-center">
+            <div>
+                <h3 class="m-0 text-primary">{{ item.esquadria.modelo.nome }}</h3>
+                <div class="mt-1">
+                    <span class="badge bg-dark fs-6">L: {{ item.esquadria.largura }}mm</span>
+                    <span class="text-muted mx-1">x</span>
+                    <span class="badge bg-dark fs-6">A: {{ item.esquadria.altura }}mm</span>
+                    <span class="badge bg-warning text-dark ms-2">Qtd: {{ item.esquadria.quantidade }}</span>
+                </div>
+            </div>
+            
+            <div>
+                {% if item.esquadria.modelo.imagem %}
+                    <img src="{{ item.esquadria.modelo.imagem.url }}" alt="Desenho Técnico" 
+                         style="height: 100px; width: auto; border: 2px solid white; border-radius: 5px; background-color: white; padding: 2px;">
+                {% else %}
+                    <span class="text-muted small">(Sem imagem)</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card-body">
+            <h5 class="card-title text-success border-bottom pb-2">📋 Plano de Corte (Lista de Peças)</h5>
+            
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover tabela-corte align-middle">
+                    <thead>
+                        <tr>
+                            <th width="8%" class="text-center">Perfil</th> 
+                            <th>Código</th>
+                            <th>Descrição</th>
+                            <th class="text-center">Qtd</th>
+                            <th class="text-center">Medida de Corte</th>
+                            <th class="text-center">Ângulo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for peca in item.cortes.pecas %}
+                        <tr>
+                            <td class="text-center">
+                                {% if peca.imagem_url %}
+                                    <img src="{{ peca.imagem_url }}" style="max-height: 40px;">
+                                {% else %} 
+                                    <small class="text-muted">-</small> 
+                                {% endif %}
+                            </td>
+                            <td class="fw-bold">{{ peca.codigo }}</td>
+                            <td>{{ peca.descricao }}</td>
+                            <td class="text-center bg-light fw-bold">{{ peca.qtd }}</td>
+                            <td class="text-center fw-bold text-danger fs-5">{{ peca.medida_corte|floatformat:1 }} mm</td>
+                            <td class="text-center">{{ peca.angulo }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-3">
+                                ⚠️ Nenhuma regra cadastrada ou erro de leitura.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <h5 class="card-title text-primary mt-4 border-bottom pb-2">🔩 Acessórios e Componentes</h5>
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped">
+                        <thead>
+                            <tr>
+                                <th width="10%">Qtd</th>
+                                <th>Descrição</th>
+                                <th width="20%">Cód</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for acc in item.cortes.acessorios %}
+                            <tr>
+                                <td class="fw-bold ps-3">{{ acc.qtd }}</td>
+                                <td>{{ acc.descricao }}</td>
+                                <td class="text-muted small">{{ acc.codigo }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="3" class="text-muted ps-3">Nenhum acessório cadastrado.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="alert alert-light border mt-3 d-flex justify-content-between">
+                    <span><strong>Peso estimado do Alumínio:</strong> {{ item.cortes.peso_total|floatformat:2 }} Kg</span>
+                    <span class="text-muted small">Cálculo baseado no peso linear teórico.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+
+</div>
+
+</body>
+</html>

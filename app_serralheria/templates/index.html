@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | Serralheria{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-dark">Visão Geral</h2>
+        <p class="text-muted">Bem-vindo ao sistema de gestão da sua serralheria.</p>
+    </div>
+    <a href="/novo/" class="btn btn-success btn-lg shadow-sm">
+        <i class="fa-solid fa-plus"></i> Criar Orçamento
+    </a>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card card-custom p-3 border-start border-4 border-primary">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-muted text-uppercase mb-1">Orçamentos (Mês)</h6>
+                    <h3 class="fw-bold mb-0">12</h3> </div>
+                <div class="bg-light p-3 rounded-circle text-primary">
+                    <i class="fa-solid fa-file-invoice fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-custom p-3 border-start border-4 border-success">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-muted text-uppercase mb-1">Vendas Fechadas</h6>
+                    <h3 class="fw-bold mb-0 text-success">5</h3>
+                </div>
+                <div class="bg-light p-3 rounded-circle text-success">
+                    <i class="fa-solid fa-check-circle fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-custom p-3 border-start border-4 border-warning">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-muted text-uppercase mb-1">Em Aberto</h6>
+                    <h3 class="fw-bold mb-0 text-warning">7</h3>
+                </div>
+                <div class="bg-light p-3 rounded-circle text-warning">
+                    <i class="fa-solid fa-clock fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-custom p-3 border-start border-4 border-info">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-muted text-uppercase mb-1">Faturamento Estimado</h6>
+                    <h4 class="fw-bold mb-0">R$ 15.400</h4>
+                </div>
+                <div class="bg-light p-3 rounded-circle text-info">
+                    <i class="fa-solid fa-dollar-sign fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card card-custom">
+    <div class="card-header bg-white py-3 border-0">
+        <h5 class="mb-0 fw-bold">📝 Últimos Orçamentos</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="bg-light">
+                <tr>
+                    <th class="ps-4">ID</th>
+                    <th>Cliente</th>
+                    <th>Data</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th class="text-end pe-4">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for orc in orcamentos %}
+                <tr>
+                    <td class="ps-4 fw-bold">#{{ orc.id }}</td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="bg-primary text-white rounded-circle d-flex justify-content-center align-items-center me-2" style="width:35px; height:35px;">
+                                {{ orc.cliente.nome|slice:":1" }}
+                            </div>
+                            {{ orc.cliente.nome }}
+                        </div>
+                    </td>
+                    <td class="text-muted">{{ orc.data_criacao|date:"d/m/Y" }}</td>
+                    <td class="fw-bold text-dark">R$ {{ orc.total|default:"0,00" }}</td>
+                    <td><span class="badge bg-warning text-dark">Em Análise</span></td> <td class="text-end pe-4">
+                        <a href="/orcamento/{{ orc.id }}/" class="btn btn-sm btn-outline-primary">
+                            <i class="fa-solid fa-eye"></i> Ver
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">
+                        Nenhum orçamento cadastrado ainda.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

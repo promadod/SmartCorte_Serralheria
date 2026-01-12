@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Novo Orçamento{% endblock %}
+
+{% block content %}
+<div class="container-fluid"> <div class="card card-custom"><!DOCTYPE html>
+
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Novo Orçamento | Serralheria</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h3>🔨 Novo Orçamento</h3>
+        </div>
+        <div class="card-body">
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label class="form-label">Cliente:</label>
+                    <select name="cliente_id" class="form-select" required>
+                        <option value="">Selecione um cliente...</option>
+                        {% for cliente in clientes %}
+                            <option value="{{ cliente.id }}">{{ cliente.nome }}</option>
+                        {% endfor %}
+                    </select>
+                    <small><a href="/admin/app_serralheria/clienteserralheria/add/" target="_blank">+ Cadastrar Novo Cliente</a></small>
+                </div>
+
+                <hr>
+
+                <h5>Adicionar Esquadria</h5>
+                
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">1º Passo: Escolha a Linha</label>
+                        <select id="select-categoria" class="form-select border-primary" onchange="filtrarModelos()">
+                            <option value="">-- Selecione a Linha --</option>
+                            {% for codigo, nome in categorias %}
+                                <option value="{{ codigo }}">{{ nome }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-8">
+                        <label class="form-label fw-bold">2º Passo: Escolha o Modelo</label>
+                        <select name="modelo_id" id="select-modelo" class="form-select" required disabled>
+                            <option value="">Selecione primeiro a linha...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-12 mt-2 text-center">
+                        <img id="img-preview" src="" alt="Visualização da Tipologia" style="max-height: 250px; display: none; border: 1px solid #ccc; padding: 5px; border-radius: 8px; max-width: 100%; object-fit: contain;">
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <label>Largura (mm):</label>
+                        <input type="number" name="largura" class="form-control" placeholder="Ex: 2000" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label>Altura (mm):</label>
+                        <input type="number" name="altura" class="form-control" placeholder="Ex: 1500" required>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-grid">
+                    <button type="submit" class="btn btn-success btn-lg">CALCULAR E SALVAR</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    
+    const todosModelos = [
+        {% for m in modelos %}
+            { 
+                id: "{{ m.id }}", 
+                nome: "{{ m.nome }}", 
+                categoria: "{{ m.categoria }}",
+                
+                imagem: "{% if m.imagem %}{{ m.imagem.url }}{% endif %}" 
+            },
+        {% endfor %}
+    ];
+
+    function filtrarModelos() {
+        const categoriaSelecionada = document.getElementById('select-categoria').value;
+        const selectModelo = document.getElementById('select-modelo');
+        const imgTag = document.getElementById('img-preview');
+
+        
+        selectModelo.innerHTML = '<option value="">-- Selecione o Modelo --</option>';
+        
+        
+        if(imgTag) imgTag.style.display = 'none';
+
+        if (!categoriaSelecionada) {
+            selectModelo.disabled = true;
+            return;
+        }
+
+        const modelosFiltrados = todosModelos.filter(m => m.categoria === categoriaSelecionada);
+
+        modelosFiltrados.forEach(modelo => {
+            const option = document.createElement('option');
+            option.value = modelo.id;
+            option.textContent = modelo.nome;
+            
+            option.dataset.img = modelo.imagem; 
+            selectModelo.appendChild(option);
+        });
+
+        selectModelo.disabled = false;
+    }
+    
+    
+    document.getElementById('select-modelo').addEventListener('change', function() {
+        const selectedOption = this.options[this.selectedIndex];
+        const imgUrl = selectedOption.dataset.img;
+        const imgTag = document.getElementById('img-preview');
+        
+        if (imgTag) {
+            if (imgUrl && imgUrl !== "") {
+                imgTag.src = imgUrl;
+                imgTag.style.display = 'inline-block'; 
+            } else {
+                imgTag.style.display = 'none'; 
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
+{% endblock%}
